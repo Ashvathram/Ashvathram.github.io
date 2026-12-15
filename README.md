@@ -63,7 +63,7 @@ The site uses a dark, developer-style theme with a terminal feel. It is plain HT
 | # | Section | What it shows |
 |---|---|---|
 | — | **Hero** | Name, typing tagline, short pitch, buttons for projects, GitHub and LinkedIn, and the `profile.py` card |
-| 01 | **About** | Background, research focus, photo, and headline results (91.51% mAP, 98.5% EL macro-F1, 5th nationally) |
+| 01 | **About** | Background, research focus, photo, and headline results (91.51% mAP, 3.6% → 92.4% macro-F1, 5th nationally) |
 | 02 | **Skills** | Grouped skill chips: Languages, Deep Learning & CV, Reinforcement Learning, MLOps & Deployment, Data & Databases |
 | 03 | **Projects** | Project cards with a key metric, highlights, tech tags and code or live links |
 | 04 | **Experience & Education** | Timeline (Robotics Club Core Team Lead, B.Tech at SASTRA) and a list of achievements |
