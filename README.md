@@ -63,7 +63,7 @@ The site uses a dark, developer-style theme with a terminal feel. It is plain HT
 | # | Section | What it shows |
 |---|---|---|
 | — | **Hero** | Name, typing tagline, short pitch, buttons for projects, GitHub and LinkedIn, and the `profile.py` card |
-| 01 | **About** | Background, research focus, photo, and headline results (91.51% mAP, 0.914 Macro-F1, 5th nationally) |
+| 01 | **About** | Background, research focus, photo, and headline results (91.51% mAP, 98.5% EL macro-F1, 5th nationally) |
 | 02 | **Skills** | Grouped skill chips: Languages, Deep Learning & CV, Reinforcement Learning, MLOps & Deployment, Data & Databases |
 | 03 | **Projects** | Project cards with a key metric, highlights, tech tags and code or live links |
 | 04 | **Experience & Education** | Timeline (Robotics Club Core Team Lead, B.Tech at SASTRA) and a list of achievements |
@@ -72,7 +72,7 @@ The site uses a dark, developer-style theme with a terminal feel. It is plain HT
 ### Featured projects
 
 - **FADNet — Solar Thermal Defect Detection:** YOLOv11m with a CoordAttention neck, SE attention and WIoU-v3 loss. Reaches **91.51% mAP@0.5**, beating the published HOTSPOT-YOLO benchmark. Shipped as a FastAPI + React app in Docker on Hugging Face Spaces.
-- **TriModal-PVNet:** fuses electroluminescence, thermal and RGB imagery with cross-attention adapters for 21-class fault classification (**Macro-F1 0.914**).
+- **TriModal-PVNet:** 21-class solar fault classification from electroluminescence, thermal and RGB imagery using three modality-isolated ConvNeXtV2 + CBAM branches. Macro-F1 of **98.5% (EL), 94.1% (RGB) and 84.5% (IR)**; shows that a shared backbone collapses to 3.6% from BatchNorm domain shift.
 - **[Grantha PG-OCR](https://github.com/Ashvathram/grantha-pg-ocr):** a PostgreSQL-native OCR pipeline for palm-leaf manuscripts using pgvector, TSVECTOR and JSONB. Placed **5th nationally** at the GDG Stack Unknown Hackathon.
 - **[Ask Your Documents — Hybrid-Search RAG](https://github.com/Ashvathram/rag_project):** document Q&A with clickable citations, combining pgvector search and Postgres full-text search through reciprocal rank fusion. A labelled eval shows hybrid search lifting recall@1 from **0.66 to 0.76** on large chunks.
 - **[MuJoCo RL](https://github.com/Ashvathram/Reinforcement_Learning):** PPO agents trained from scratch on HalfCheetah, Ant and Walker2d, matching Stable-Baselines3 baselines.

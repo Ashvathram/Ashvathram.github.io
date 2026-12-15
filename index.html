@@ -64,7 +64,7 @@
           <p>Most of my research work is in computer vision for solar panel defect detection and in reinforcement learning for legged locomotion. I lead RL research for a quadruped robot at the SASTRA Robotics Club.</p>
           <div class="stats">
             <div><b>91.51%</b><span>mAP@0.5 on FADNet</span></div>
-            <div><b>0.914</b><span>Macro-F1, 21-class fusion</span></div>
+            <div><b>98.5%</b><span>EL macro-F1, TriModal-PVNet</span></div>
             <div><b>5th</b><span>GDG Stack Unknown (national)</span></div>
           </div>
         </div>
@@ -76,7 +76,7 @@
       <h2><span class="num">02.</span> skills</h2>
       <div class="skills">
         <div class="skill-card"><h3>Languages</h3><ul><li>Python</li><li>C++</li><li>SQL</li></ul></div>
-        <div class="skill-card"><h3>Deep Learning &amp; CV</h3><ul><li>PyTorch</li><li>TensorFlow</li><li>OpenCV</li><li>YOLOv11</li><li>ConvNeXt V2</li><li>Hugging Face</li><li>Transfer Learning</li><li>Multimodal Fusion</li><li>HTR/OCR</li></ul></div>
+        <div class="skill-card"><h3>Deep Learning &amp; CV</h3><ul><li>PyTorch</li><li>TensorFlow</li><li>OpenCV</li><li>YOLOv11</li><li>ConvNeXt V2</li><li>Hugging Face</li><li>Transfer Learning</li><li>Multimodal Learning</li><li>HTR/OCR</li></ul></div>
         <div class="skill-card"><h3>Reinforcement Learning</h3><ul><li>PPO</li><li>DQN</li><li>Q-Learning</li><li>Actor-Critic</li><li>Policy Gradients</li><li>MuJoCo</li><li>Stable-Baselines3</li><li>Gymnasium</li></ul></div>
         <div class="skill-card"><h3>MLOps &amp; Deployment</h3><ul><li>FastAPI</li><li>Docker</li><li>REST APIs</li><li>Git/GitHub</li><li>Linux</li><li>Streamlit</li><li>Django</li><li>Kaggle / Colab</li></ul></div>
         <div class="skill-card"><h3>Data &amp; Databases</h3><ul><li>PostgreSQL</li><li>pgvector</li><li>TSVECTOR</li><li>JSONB</li><li>Pandas</li><li>NumPy</li><li>Matplotlib</li></ul></div>
@@ -98,13 +98,14 @@
         </article>
 
         <article class="project featured">
-          <div class="project-head"><span class="folder">▸</span><h3>TriModal-PVNet — Multimodal Fault Classification</h3></div>
-          <p class="metric">Macro-F1 0.914 on 21 defect classes</p>
+          <div class="project-head"><span class="folder">▸</span><h3>TriModal-PVNet — Multimodal PV Fault Classification</h3></div>
+          <p class="metric">Macro-F1: EL 98.5% · RGB 94.1% · IR 84.5% · 21 classes</p>
           <ul>
-            <li>Three-stream architecture fusing electroluminescence, thermal and RGB imagery through Modality-Conditional Cross-Attention (MCCA) adapters.</li>
-            <li>Removed a 17× train-to-validation loss gap by diagnosing class imbalance, augmentation misconfiguration and an EMA decay bug, then fixing them with per-class thresholds, MixUp/CutMix and focal loss.</li>
+            <li>Classifies solar panel faults from electroluminescence, thermal infrared and RGB imagery with three modality-isolated ConvNeXtV2-Tiny branches, each with CBAM attention.</li>
+            <li>Showed that a shared backbone collapses to 3.6% macro-F1 from BatchNorm domain shift across modalities, and that isolated backbones avoid it.</li>
+            <li>Handled the heavily imbalanced IR data with physics-informed class-adaptive oversampling, plus EMA weights and test-time augmentation.</li>
           </ul>
-          <p class="tags">PyTorch · ConvNeXt V2 · CBAM · Cross-Attention Fusion</p>
+          <p class="tags">PyTorch · timm · ConvNeXt V2 · CBAM</p>
         </article>
 
         <article class="project">
