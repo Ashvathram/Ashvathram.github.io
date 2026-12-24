@@ -24,10 +24,10 @@ I'm a Computer Science undergraduate at **SASTRA Deemed to be University**, grad
 These are recordings of the real site. [**Play with it yourself →**](https://ashvathram.github.io)
 
 <p align="center">
-  <a href="https://ashvathram.github.io/#p-fadnet"><img src="assets/readme/clip-lens.gif" width="410" alt="Moving a thermal lens over solar panels until all three hotspots are found" /></a>
-  <a href="https://ashvathram.github.io/#p-rag"><img src="assets/readme/clip-search.gif" width="410" alt="Dragging a slider between keyword and vector search. The right answer is first only when they are blended" /></a>
-  <a href="https://ashvathram.github.io/#p-rl"><img src="assets/readme/clip-pole.gif" width="410" alt="Training an agent to balance a pole in the browser, then poking it" /></a>
-  <a href="https://ashvathram.github.io/#skills"><img src="assets/readme/clip-skills.gif" width="410" alt="Dragging a network that links each project to the skills it uses" /></a>
+  <a href="https://ashvathram.github.io/#p-fadnet"><img src="assets/readme/clip-lens.gif" width="400" alt="Moving a thermal lens over solar panels until all three hotspots are found" /></a>
+  <a href="https://ashvathram.github.io/#p-rag"><img src="assets/readme/clip-search.gif" width="400" alt="Dragging a slider between keyword and vector search. The right answer is first only when they are blended" /></a>
+  <a href="https://ashvathram.github.io/#p-rl"><img src="assets/readme/clip-pole.gif" width="400" alt="Training an agent to balance a pole in the browser, then poking it" /></a>
+  <a href="https://ashvathram.github.io/#skills"><img src="assets/readme/clip-skills.gif" width="400" alt="Dragging a network that links each project to the skills it uses" /></a>
 </p>
 
 <details>
@@ -55,14 +55,14 @@ The lens and search demos use made-up data, and the pole agent is a small one wr
 <h2><img src="assets/readme/h-projects.svg" height="46" alt="Projects" /></h2>
 
 <p align="center">
-  <a href="https://huggingface.co/spaces/Raminnit/FADNet-Thermal-Detection"><img src="assets/readme/p-fadnet.svg" width="410" alt="FADNet: finds defects in thermal images of solar panels. 91.51% mAP@0.5. Live demo." /></a>
-  <a href="https://ashvathram.github.io/#projects"><img src="assets/readme/p-trimodal.svg" width="410" alt="TriModal-PVNet: classifies 21 solar faults. Macro-F1 98.5% EL, 94.1% RGB, 84.5% IR." /></a>
-  <a href="https://ashvathram.github.io/PathFinder/"><img src="assets/readme/p-pathfinder.svg" width="410" alt="PathFinder: watch 18 pathfinding algorithms explore a map you draw. Live demo." /></a>
-  <a href="https://github.com/Ashvathram/rag_project"><img src="assets/readme/p-rag.svg" width="410" alt="Ask Your Documents: document Q&A with citations. Hybrid search lifts recall@1 from 0.66 to 0.76." /></a>
-  <a href="https://github.com/Ashvathram/grantha-pg-ocr"><img src="assets/readme/p-grantha.svg" width="410" alt="Grantha PG-OCR: reads palm-leaf manuscripts inside PostgreSQL. 5th nationally at GDG Stack Unknown." /></a>
-  <a href="https://github.com/Ashvathram/Reinforcement_Learning"><img src="assets/readme/p-cheetah.svg" width="410" alt="HalfCheetah RL: a PPO agent trained in MuJoCo with Stable-Baselines3." /></a>
-  <a href="https://spotify-taste-alxpezrachcakrprmwwyq5.streamlit.app/"><img src="assets/readme/p-spotify.svg" width="410" alt="Spotify Taste: clusters my listening history into five mood personas. Live demo." /></a>
-  <a href="https://github.com/Ashvathram?tab=repositories"><img src="assets/readme/p-more.svg" width="410" alt="Everything else: browse all my public repositories." /></a>
+  <a href="https://huggingface.co/spaces/Raminnit/FADNet-Thermal-Detection"><img src="assets/readme/p-fadnet.svg" width="400" alt="FADNet: finds defects in thermal images of solar panels. 91.51% mAP@0.5. Live demo." /></a>
+  <a href="https://ashvathram.github.io/#projects"><img src="assets/readme/p-trimodal.svg" width="400" alt="TriModal-PVNet: classifies 21 solar faults. Macro-F1 98.5% EL, 94.1% RGB, 84.5% IR." /></a>
+  <a href="https://ashvathram.github.io/PathFinder/"><img src="assets/readme/p-pathfinder.svg" width="400" alt="PathFinder: watch 18 pathfinding algorithms explore a map you draw. Live demo." /></a>
+  <a href="https://github.com/Ashvathram/rag_project"><img src="assets/readme/p-rag.svg" width="400" alt="Ask Your Documents: document Q&A with citations. Hybrid search lifts recall@1 from 0.66 to 0.76." /></a>
+  <a href="https://github.com/Ashvathram/grantha-pg-ocr"><img src="assets/readme/p-grantha.svg" width="400" alt="Grantha PG-OCR: reads palm-leaf manuscripts inside PostgreSQL. 5th nationally at GDG Stack Unknown." /></a>
+  <a href="https://github.com/Ashvathram/Reinforcement_Learning"><img src="assets/readme/p-cheetah.svg" width="400" alt="HalfCheetah RL: a PPO agent trained in MuJoCo with Stable-Baselines3." /></a>
+  <a href="https://spotify-taste-alxpezrachcakrprmwwyq5.streamlit.app/"><img src="assets/readme/p-spotify.svg" width="400" alt="Spotify Taste: clusters my listening history into five mood personas. Live demo." /></a>
+  <a href="https://github.com/Ashvathram?tab=repositories"><img src="assets/readme/p-more.svg" width="400" alt="Everything else: browse all my public repositories." /></a>
 </p>
 
 <details>
