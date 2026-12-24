@@ -71,7 +71,15 @@ function search(cols, rows, wall, start, goal, astar) {
   return { order, path };
 }
 
-/* ---------- banner: a search floods around the letters of the name ---------- */
+// A timeline of [seconds, value] steps for one attribute. Holds each value until the next.
+const steps = (attr, T, list) => {
+  const l = list.filter((e, i) => !i || e[1] !== list[i - 1][1]);
+  return `<animate attributeName="${attr}" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${l.map(([t], i) => i ? +(t / T).toFixed(4) : 0).join(";")}" values="${l.map((e) => e[1]).join(";")}"/>`;
+};
+// SVG timelines ignore the reduced-motion setting, so moving art gets a still twin.
+const STILL = `.st{display:none}@media (prefers-reduced-motion:reduce){.mv{display:none}.st{display:inline}}`;
+
+/* ---------- banner: someone plays the maze from the home page ---------- */
 function banner() {
   const F = {
     A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
@@ -82,59 +90,94 @@ function banner() {
     R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
     M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
   };
-  const cols = 80, rows = 17, p = 15, ox = 0, oy = 46, W = 1200, H = 392;
+  const cols = 80, rows = 17, p = 15, oy = 46, W = 1200, H = 392, T = 17;
   const letters = new Set();
   [..."ASHVATHRAM"].forEach((ch, i) => F[ch].forEach((row, y) => [...row].forEach((b, x) => {
-    if (b === "1") letters.add(`${11 + i * 6 + x},${4 + y}`);
+    if (b === "1") letters.add(`${11 + i * 6 + x},${5 + y}`);
   })));
-  const rand = rng(11);
-  const rocks = new Set();
+  const rand = rng(11), rocks = new Set(), drawn = new Set();
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const nearName = x > 8 && x < 72 && y > 2 && y < 13;
-    if (!nearName && y !== 7 && rand() < 0.09) rocks.add(`${x},${y}`);
+    const nearName = x > 8 && x < 72 && y > 3 && y < 13;
+    if (!nearName && Math.abs(y - 8) > 1 && rand() < 0.09) rocks.add(`${x},${y}`);
   }
-  const wall = (x, y) => letters.has(`${x},${y}`) || rocks.has(`${x},${y}`);
-  const start = [3, 7], goal = [76, 7];
-  const { order, path } = search(cols, rows, wall, start, goal, false);
-  const sq = (x, y) => `M${ox + x * p + 1.5} ${oy + y * p + 1.5}h12v12h-12z`;
-  const step = 0.055, T = 15;
-  const waves = new Map();
-  for (const [x, y, d] of order) waves.set(d, (waves.get(d) ?? "") + sq(x, y));
+  const wall = (x, y) => { const k = `${x},${y}`; return letters.has(k) || rocks.has(k) || drawn.has(k); };
+  const start = [3, 8];
+  let goal = [76, 8];
+  const sq = (x, y) => `M${x * p + 1.5} ${oy + y * p + 1.5}h12v12h-12z`;
+  const at = ([x, y]) => [x * p + 7.5, oy + y * p + 7.5];
+  const line = (path) => path.map((c, i) => (i ? "L" : "M") + at(c).join(" ")).join("");
+  const solve = () => {
+    const r = search(cols, rows, wall, start, goal, false);
+    if (r.path.length < 2) throw new Error("Banner maze has no route");
+    return r;
+  };
+
+  // 1. The first search floods the grid.
+  const first = solve(), FLOOD = 3.2, waves = new Map();
+  for (const [x, y, d] of first.order) waves.set(d, (waves.get(d) ?? "") + sq(x, y));
   const maxD = Math.max(...waves.keys());
-  const flood = [...waves].map(([d, s]) => {
-    const t = d / maxD;
-    return `<path class="w" d="${s}" fill="hsl(${r1(212 - 58 * t)} 80% 62%)" style="animation-delay:${r1(d * step * 100) / 100}s"/>`;
-  }).join("");
-  const byCol = new Map();
-  for (const k of letters) { const [x, y] = k.split(",").map(Number); byCol.set(x, (byCol.get(x) ?? "") + sq(x, y)); }
-  const name = `<path d="${[...byCol.values()].join("")}" fill="${C.green}"/>` + [...byCol].map(([x, s]) =>
-    `<path class="l" d="${s}" fill="#eafff6" style="animation-delay:${r1((x - 1) * step * 100) / 100}s"/>`).join("");
-  const at = ([x, y]) => [ox + x * p + 7.5, oy + y * p + 7.5];
-  const line = path.map((c, i) => (i ? "L" : "M") + at(c).join(" ")).join("");
-  const pin = (c, col) => { const [x, y] = at(c); return `<circle class="ring" cx="${x}" cy="${y}" r="9" fill="none" stroke="${col}" stroke-width="2" style="transform-origin:${x}px ${y}px"/><circle cx="${x}" cy="${y}" r="6" fill="${col}"/>`; };
-  const t0 = r1(maxD * step);
-  svg("banner.svg", W, H, "Ashvathram: a pathfinding search spreads around the letters of the name, then traces the shortest route past it", `
+  const flood = [...waves].map(([d, s]) => `<path class="w" d="${s}" fill="hsl(${r1(212 - 58 * d / maxD)} 80% 62%)" style="animation-delay:${(d / maxD * FLOOD).toFixed(2)}s"/>`).join("");
+  const route = [[0, line(first.path)]], count = [[0, 0], [FLOOD + .9, first.path.length - 1]];
+  const hand = [[0, at([44, 15])]], pin = [[0, at(goal)]], blocks = [];
+  let t = FLOOD + 1.6;
+  const redo = () => { const r = solve(); route.push([t, line(r.path)]); count.push([t, r.path.length - 1]); };
+
+  // 2. A wall goes up under the name, and the route bends, then flips over the top.
+  hand.push([t - .5, at([41, 12])]);
+  for (let y = 12; y < rows; y++) {
+    drawn.add(`41,${y}`); hand.push([t, at([41, y])]);
+    if (!rocks.has(`41,${y}`)) blocks.push([t, sq(41, y)]);
+    redo(); t += .32;
+  }
+  // 3. The goal is dragged away, with the route following it.
+  t += .7;
+  hand.push([t, at(goal)]); t += .5;
+  const trail = [];
+  for (const [x, y] of [[76, 14], [58, 14], [45, 14]]) {
+    let [a, b] = trail.at(-1) ?? goal;
+    while (a !== x || b !== y) { a += Math.sign(x - a); b += Math.sign(y - b); trail.push([a, b]); }
+  }
+  for (const c of trail) {
+    if (wall(...c)) { t += .05; continue; }
+    goal = c; hand.push([t, at(c)]); pin.push([t, at(c)]); redo(); t += .075;
+  }
+  if (t > T - 2) throw new Error(`Banner timeline is too long: ${t}`);
+
+  const pct = (s) => r1(s / T * 100);
+  const move = (list, body, cls = "") => `<g${cls}>${`<animateTransform attributeName="transform" type="translate" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${list.map(([s], i) => i ? +(s / T).toFixed(4) : 0).join(";")}" values="${list.map((e) => e[1].join(" ")).join(";")}"/>`}${body}</g>`;
+  const dot = (col) => `<circle class="ring" r="9" fill="none" stroke="${col}" stroke-width="2"/><circle r="7" fill="${col}"/>`;
+  const cursor = `<path d="M0 0V21L5.4 16.2L9 24L12.8 22.3L9.3 14.8H16.4Z" fill="#fff" stroke="${C.bg}" stroke-width="1.6"/>`;
+  const seen = [...new Set(count.map((c) => c[1]))].filter(Boolean);
+  const label = (n, extra = "") => `<text class="m" x="${W - 28}" y="28" font-size="17" text-anchor="end" fill="${C.amber}"${extra}>route: ${n} steps`;
+  const counter = seen.map((n) => `${label(n, ` opacity="0"`)}${steps("opacity", T, count.map(([s, v]) => [s, v === n ? 1 : 0]))}</text>`).join("");
+  const name = [...letters].map((k) => sq(...k.split(",").map(Number))).join("");
+  const lineCss = `fill="none" stroke="${C.amber}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+  const still = (c, col) => `<g transform="translate(${at(c).join(" ")})"><circle r="7" fill="${col}"/></g>`;
+  svg("banner.svg", W, H, "Ashvathram: a maze built from the letters of the name. A search finds a route, a wall is drawn across it, the goal is dragged away, and the route changes each time", `
+${STILL}
 .w{opacity:.26;animation:w ${T}s linear infinite backwards}
-@keyframes w{0%{opacity:0}.4%{opacity:1}7%{opacity:.26}84%{opacity:.26}89%,100%{opacity:0}}
-.l{opacity:0;animation:l ${T}s ease-out infinite backwards}
-@keyframes l{0%{opacity:0}1%{opacity:.95}9%,100%{opacity:0}}
-.r{stroke-dasharray:1;stroke-dashoffset:0;animation:r ${T}s ease-in-out infinite}
-@keyframes r{0%,${r1(t0 / T * 100)}%{stroke-dashoffset:1;opacity:1}${r1((t0 + 2) / T * 100)}%,90%{stroke-dashoffset:0;opacity:1}95%,100%{stroke-dashoffset:0;opacity:0}}
-.ring{animation:p 2s ease-out infinite}@keyframes p{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes w{0%{opacity:0}.4%{opacity:1}6%{opacity:.26}100%{opacity:.26}}
+.all{animation:all ${T}s linear infinite}@keyframes all{0%,96%{opacity:1}99.5%,100%{opacity:0}}
+.r{stroke-dasharray:1;animation:r ${T}s ease-in-out infinite}
+@keyframes r{0%,${pct(FLOOD)}%{stroke-dashoffset:1;opacity:0}${pct(FLOOD + .02)}%{stroke-dashoffset:1;opacity:1}${pct(FLOOD + .9)}%,100%{stroke-dashoffset:0;opacity:1}}
+.hand{animation:hand ${T}s linear infinite}@keyframes hand{0%,${pct(FLOOD + .9)}%{opacity:0}${pct(FLOOD + 1.1)}%,${pct(t + .4)}%{opacity:1}${pct(t + .8)}%,100%{opacity:0}}
+.ring{animation:p 2s ease-out infinite}@keyframes p{0%{transform:scale(.7);opacity:1}100%{transform:scale(2.1);opacity:0}}
 .c{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}`,
   `<defs><clipPath id="k"><rect width="${W}" height="${H}" rx="16"/></clipPath><filter id="g" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="9"/></filter></defs>
 <g clip-path="url(#k)"><rect width="${W}" height="${H}" fill="${C.bg}"/>
-<path d="${[...rocks].map((k) => sq(...k.split(",").map(Number))).join("")}" fill="#1b2633"/>
-${flood}
-<path d="${[...byCol.values()].join("")}" fill="${C.green}" opacity=".45" filter="url(#g)"/>${name}
-<path class="r" d="${line}" pathLength="1" fill="none" stroke="${C.amber}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-${pin(start, C.blue)}${pin(goal, C.pink)}
+<path d="${[...rocks].map((k) => sq(...k.split(",").map(Number))).join("")}" fill="#2a3949"/>
+<g class="mv"><g class="all">${flood}</g></g><g class="st" opacity=".26">${[...waves].map(([d, s]) => `<path d="${s}" fill="hsl(${r1(212 - 58 * d / maxD)} 80% 62%)"/>`).join("")}</g>
+<path d="${name}" fill="${C.green}" opacity=".5" filter="url(#g)"/><path d="${name}" fill="${C.green}"/>
+<g class="mv"><g class="all">${blocks.map(([s, d]) => `<path d="${d}" fill="#dbe7f3" opacity="0">${steps("opacity", T, [[0, 0], [s, 1]])}</path>`).join("")}
+<path class="r" d="${route[0][1]}" pathLength="1" ${lineCss}>${steps("d", T, route)}</path>
+<g transform="translate(${at(start).join(" ")})">${dot(C.blue)}</g>${move(pin, dot(C.pink))}<g class="hand">${move(hand, cursor)}</g></g></g>
+<g class="st"><path d="${route[0][1]}" ${lineCss}/>${still(start, C.blue)}${still([76, 8], C.pink)}</g>
 <rect width="${W}" height="44" fill="${C.bg2}"/><path d="M0 44.5H${W}" stroke="${C.border}"/>
 <circle cx="26" cy="22" r="7" fill="#ff5f57"/><circle cx="48" cy="22" r="7" fill="#febc2e"/><circle cx="70" cy="22" r="7" fill="#28c840"/>
-<text class="m" x="100" y="28" font-size="17" fill="${C.muted}"><tspan fill="${C.green}">~/ashvathram</tspan> $ ./search --from start --to goal --around name</text>
+<text class="m" x="100" y="28" font-size="17" fill="${C.muted}"><tspan fill="${C.green}">~/ashvathram</tspan> $ ./maze --draw walls --drag goal</text><g class="mv">${counter}</g><g class="st">${label(first.path.length - 1)}</text></g>
 <rect y="303" width="${W}" height="89" fill="${C.bg2}"/><path d="M0 303.5H${W}" stroke="${C.border}"/>
 <text class="s" x="36" y="358" font-size="31" font-weight="700" fill="#fff">ML &amp; Software Engineer</text>
-<text class="m" x="${W - 36}" y="356" font-size="21" text-anchor="end" fill="${C.muted}">vision <tspan fill="${C.green}">/</tspan> reinforcement learning <tspan fill="${C.green}">/</tspan> full-stack <tspan class="c" fill="${C.green}">▍</tspan></text></g>
+<text class="m" x="${W - 36}" y="356" font-size="21" text-anchor="end" fill="${C.muted}">play it at <tspan fill="${C.green}">ashvathram.github.io</tspan> <tspan class="c" fill="${C.green}">▍</tspan></text></g>
 <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="16" fill="none" stroke="${C.border}"/>`);
 }
 
@@ -148,27 +191,22 @@ function headers() {
   }
 }
 
-/* ---------- result tiles ---------- */
-function tiles() {
-  const w = 270, h = 150;
-  const tile = (file, title, css, art, big, l1, l2, size = 30) => svg(file, w, h, title, css,
-    `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="14" fill="${C.card}" stroke="${C.border}"/>${art}
-<text class="m" x="20" y="92" font-size="${size}" font-weight="700" fill="${C.green}">${big}</text>
-<text class="s" x="20" y="115" font-size="13.5" fill="${C.text}">${l1}</text><text class="s" x="20" y="133" font-size="12.5" fill="${C.muted}">${l2}</text>`);
+/* ---------- results: one strip, plus a stacked version for phones ---------- */
+function results() {
+  const css = `.x{animation:x 10s ease-out infinite}@keyframes x{0%{transform:scaleX(0)}25%,100%{transform:scaleX(1)}}
+.y{transform-origin:0 58px;animation:y 10s ease-out infinite backwards}@keyframes y{0%{transform:scaleY(0)}10%,100%{transform:scaleY(1)}}`;
+  const bar = (y, w, col, cls = "") => `<rect y="${y}" width="240" height="12" rx="6" fill="${C.bg}"/><rect${cls} y="${y}" width="${r1(w)}" height="12" rx="${Math.min(6, w / 2)}" fill="${col}"/>`;
   // Zoomed axis, 90 to 92, so the gap to the benchmark can be seen; the ends are labelled.
-  const ax = (v) => r1(20 + (v - 90) / 2 * 230);
-  tile("t-map.svg", "FADNet reaches 91.51% mAP@0.5, against 90.8% for HOTSPOT-YOLO", `.f{transform-origin:20px 0;animation:f 10s ease-out infinite}@keyframes f{0%{transform:scaleX(0)}30%,100%{transform:scaleX(1)}}`,
-    `<text class="m" x="20" y="22" font-size="10.5" fill="${C.muted}">90%</text><text class="m" x="250" y="22" font-size="10.5" text-anchor="end" fill="${C.muted}">92%</text>
-<rect x="20" y="31" width="230" height="10" rx="5" fill="${C.bg}"/><rect class="f" x="20" y="31" width="${ax(91.51) - 20}" height="10" rx="5" fill="${C.green}"/><path d="M${ax(90.8)} 25v22" stroke="${C.amber}" stroke-width="2.5"/>
-<text class="m" x="${ax(90.8)}" y="22" font-size="10.5" text-anchor="middle" fill="${C.amber}">90.8</text>`,
-    "91.51%", "mAP@0.5 on FADNet", "HOTSPOT-YOLO benchmark: 90.8%");
-  tile("t-f1.svg", "Isolated backbones reach 92.4% macro-F1, against 3.6% for a shared backbone", `.f{transform-origin:20px 0;animation:f 10s ease-out infinite}@keyframes f{0%,12%{transform:scaleX(0)}45%,100%{transform:scaleX(1)}}`,
-    `<rect x="20" y="18" width="230" height="9" rx="4.5" fill="${C.bg}"/><rect x="20" y="18" width="${r1(230 * .036)}" height="9" rx="4" fill="${C.pink}"/><text class="m" x="36" y="26" font-size="10" fill="${C.muted}">shared</text>
-<rect x="20" y="36" width="230" height="9" rx="4.5" fill="${C.bg}"/><rect class="f" x="20" y="36" width="${r1(230 * .924)}" height="9" rx="4.5" fill="${C.green}"/><text class="m" x="28" y="44" font-size="10" font-weight="700" fill="${C.bg}">isolated</text>`,
-    "3.6→92.4%", "macro-F1 on TriModal-PVNet", "shared vs isolated backbones", 30);
-  tile("t-5th.svg", "5th nationally at the GDG Stack Unknown Hackathon", `.f{transform-origin:0 50px;animation:f 10s ease-out infinite backwards}@keyframes f{0%{transform:scaleY(0)}10%,100%{transform:scaleY(1)}}.h{animation:h 2s ease-in-out infinite}@keyframes h{50%{opacity:.55}}`,
-    [38, 33, 28, 23, 18].map((b, i) => `<rect class="f" x="${20 + i * 47}" y="${50 - b}" width="42" height="${b}" rx="4" fill="${i === 4 ? C.green : C.border}" style="animation-delay:${i * .15}s"/><text class="m${i === 4 ? " h" : ""}" x="${41 + i * 47}" y="46" font-size="11" font-weight="700" text-anchor="middle" fill="${i === 4 ? C.bg : C.muted}">${i + 1}</text>`).join(""),
-    "5th", "nationally, with Grantha PG-OCR", "GDG Stack Unknown Hackathon");
+  const ax = (v) => (v - 90) / 2 * 240, small = (x, y, s, col, end = "start") => `<text class="m" x="${r1(x)}" y="${y}" font-size="12" text-anchor="${end}" fill="${col}">${s}</text>`;
+  const items = [
+    ["91.51%", "mAP@0.5 on FADNet", "benchmark: 90.8%", small(0, 22, "90%", C.muted) + small(240, 22, "92%", C.muted, "end") + small(ax(90.8), 22, "90.8", C.amber, "middle") + bar(36, ax(91.51), C.green, ` class="x"`) + `<path d="M${ax(90.8)} 29v26" stroke="${C.amber}" stroke-width="3"/>`],
+    ["3.6→92.4%", "macro-F1, TriModal-PVNet", "one shared network → one each", small(0, 18, "shared", C.pink) + bar(23, 240 * .036, C.pink) + small(0, 50, "one each", C.green) + bar(55, 240 * .924, C.green, ` class="x"`)],
+    ["5th", "nationally, Grantha PG-OCR", "GDG Stack Unknown Hackathon", [46, 40, 34, 28, 22].map((h, i) => `<rect class="y" x="${i * 49}" y="${66 - h}" width="44" height="${h}" rx="5" fill="${i === 4 ? C.green : C.border}" style="animation-delay:${r1(i * .15)}s"/><text class="m" x="${22 + i * 49}" y="60" font-size="12" font-weight="700" text-anchor="middle" fill="${i === 4 ? C.bg : C.muted}">${i + 1}</text>`).join("")],
+  ];
+  const alt = "91.51% mAP@0.5 on FADNet against a 90.8% benchmark. TriModal-PVNet macro-F1 of 3.6% with a shared network and 92.4% with one each. 5th nationally with Grantha PG-OCR";
+  const frame = (w, h) => `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="14" fill="${C.card}" stroke="${C.border}"/>`;
+  svg("results.svg", 900, 190, alt, css, frame(900, 190) + items.map(([n, a, b, art], i) => `<g transform="translate(${30 + i * 300} 14)">${art}<text class="m" y="112" font-size="36" font-weight="700" fill="${C.green}">${n}</text><text class="s" y="138" font-size="16" fill="${C.text}">${a}</text><text class="s" y="158" font-size="14" fill="${C.muted}">${b}</text></g>${i ? `<path d="M${i * 300} 24V166" stroke="${C.border}"/>` : ""}`).join(""));
+  svg("results-phone.svg", 400, 330, alt, css, frame(400, 330) + items.map(([n, a, b, art], i) => `<g transform="translate(20 ${i * 108 + 12})"><text class="m" y="36" font-size="${n.length > 7 ? 27 : 33}" font-weight="700" fill="${C.green}">${n}</text><text class="s" y="62" font-size="15" fill="${C.text}">${a}</text><text class="s" y="82" font-size="13" fill="${C.muted}">${b}</text><g transform="translate(224 10) scale(.57)">${art}</g></g>${i ? `<path d="M20 ${i * 108 + 3}H380" stroke="${C.border}"/>` : ""}`).join(""));
 }
 
 /* ---------- project cards ---------- */
@@ -183,43 +221,60 @@ ${desc.map((d, i) => `<text class="s" x="20" y="${236 + i * 17}" font-size="13" 
 }
 
 function fadnet() {
-  // Thermal view of three solar modules; boxes appear as the scan line passes.
-  const rand = rng(5), heat = ["#1b1040", "#2c1160", "#45127a", "#5f187f", "#7b2382"];
-  const spots = [[3, 4], [10, 2], [15, 6]];
-  let cells = "";
-  for (let m = 0; m < 3; m++) for (let x = 0; x < 6; x++) for (let y = 0; y < 8; y++) {
-    const gx = m * 6 + x;
-    const d = Math.min(...spots.map(([a, b]) => Math.hypot(a - gx, b - y)));
+  // The thermal lens from the site: it glides over the panels and marks what it finds.
+  const rand = rng(5), heat = ["#1b1040", "#2c1160", "#45127a", "#5f187f", "#7b2382"], T = 12, R = 41;
+  const spots = [[3, 5], [10, 2], [15, 5]];
+  const px = (x) => 16 + x * 20.6 + Math.floor(x / 6) * 5, py = (y) => 9 + y * 18;
+  let cold = "", hot = "";
+  for (let x = 0; x < 18; x++) for (let y = 0; y < 8; y++) {
+    const d = Math.min(...spots.map(([a, b]) => Math.hypot(a - x, b - y)));
     const col = d < .5 ? "#fcffa4" : d < 1.1 ? "#fb9b06" : d < 1.5 ? "#dd513a" : heat[Math.floor(rand() * 5)];
-    cells += `<rect x="${20 + m * 126 + x * 19.6}" y="${10 + y * 17.6}" width="18" height="16" rx="1.5" fill="${col}"/>`;
+    const box = `x="${r1(px(x))}" y="${py(y)}" width="19" height="16.5"`;
+    cold += `<rect ${box} fill="${(x + y) % 2 ? "#16283f" : "#1b304c"}"/>`; hot += `<rect ${box} fill="${col}"/>`;
   }
-  const boxes = spots.map(([gx, y]) => {
-    const m = Math.floor(gx / 6), x = 20 + m * 126 + (gx % 6) * 19.6 - 24, yy = 10 + y * 17.6 - 21;
-    return `<g class="b" style="animation-delay:${r1((x + 60) / CW * 4)}s"><rect x="${r1(x)}" y="${r1(yy)}" width="66" height="58" rx="3" fill="none" stroke="${C.green}" stroke-width="2.5"/><rect x="${r1(x - 1)}" y="${r1(yy)}" width="54" height="14" fill="${C.green}"/><text class="m" x="${r1(x + 4)}" y="${r1(yy + 11)}" font-size="10.5" font-weight="700" fill="${C.bg}">hotspot</text></g>`;
+  const mid = ([x, y]) => [px(x) + 9.5, py(y) + 8];
+  // A closed curve through all three hotspots.
+  const stops = [[205, 128], ...[mid(spots[0]), [100, 40], mid(spots[1]), [300, 36], mid(spots[2])]], n = 72, pos = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n * stops.length, k = Math.floor(f) % stops.length, u = f - Math.floor(f);
+    const q = [-1, 0, 1, 2].map((o) => stops[(k + o + stops.length) % stops.length]);
+    pos.push([0, 1].map((a) => r1(.5 * (2 * q[1][a] + (q[2][a] - q[0][a]) * u + (2 * q[0][a] - 5 * q[1][a] + 4 * q[2][a] - q[3][a]) * u * u + (3 * q[1][a] - q[0][a] - 3 * q[2][a] + q[3][a]) * u ** 3))));
+  }
+  const glide = [0, 1].map((a) => `<animate attributeName="${["cx", "cy"][a]}" dur="${T}s" repeatCount="indefinite" values="${pos.map((q) => q[a]).join(";")}"/>`).join("");
+  const box = (s, inner = "", o = 1) => { const [x, y] = mid(s); return `<g opacity="${o}"><rect x="${r1(x - 33)}" y="${r1(y - 28)}" width="66" height="56" rx="3" fill="none" stroke="${C.green}" stroke-width="2.5"/><rect x="${r1(x - 34)}" y="${r1(y - 29)}" width="54" height="14" fill="${C.green}"/><text class="m" x="${r1(x - 29)}" y="${r1(y - 18)}" font-size="10.5" font-weight="700" fill="${C.bg}">hotspot</text>${inner}</g>`; };
+  const boxes = spots.map((s) => {
+    const [a, b] = mid(s), i = pos.findIndex(([x, y]) => Math.hypot(x - a, y - b) < 10);
+    return box(s, steps("opacity", T, [[0, 0], [i / n * T, 1], [T * .97, 0]]), 0);
   }).join("");
   card("p-fadnet.svg", {
     title: "FADNet", tag: "live ↗", metric: "91.51% mAP@0.5 · beats HOTSPOT-YOLO", desc: ["Finds defects in thermal images of solar panels.", "YOLOv11m + attention · FastAPI · React · Docker"],
-    alt: "FADNet: a scan line crosses thermal images of solar panels and draws boxes around hotspots",
-    css: `.b{animation:b 8s linear infinite backwards}@keyframes b{0%{opacity:0}2%,45%{opacity:1}50%,100%{opacity:0}}.x{transform:translateX(-60px);animation:x 8s linear infinite}@keyframes x{0%{transform:translateX(-40px)}50%,100%{transform:translateX(${CW + 40}px)}}`,
-    art: `<defs><linearGradient id="q"><stop offset="0" stop-color="${C.green}" stop-opacity="0"/><stop offset="1" stop-color="${C.green}" stop-opacity=".45"/></linearGradient></defs>${cells}${boxes}<g class="x"><rect x="-40" width="40" height="${AH}" fill="url(#q)"/><rect width="2" height="${AH}" fill="${C.green}"/></g>`,
+    alt: "FADNet: a thermal lens glides over solar panels and marks three hotspots",
+    css: STILL,
+    art: `<defs><clipPath id="lens"><circle r="${R}">${glide}</circle></clipPath></defs>${cold}<g class="mv"><g clip-path="url(#lens)"><rect width="${CW}" height="${AH}" fill="${C.bg}"/>${hot}</g><circle r="${R}" fill="none" stroke="${C.green}" stroke-width="3">${glide}</circle>${boxes}</g><g class="st">${hot}${spots.map((s) => box(s)).join("")}</g>`,
   });
 }
 
 function trimodal() {
-  const rows = [["EL", 98.5, C.blue], ["RGB", 94.1, C.green], ["IR", 84.5, C.amber]];
+  // The site's switch: one network each, then all three forced through one.
+  const T = 12, rows = [["EL", C.blue], ["RGB", C.green], ["IR", C.amber]], rand = rng(4), y = (i) => 32 + i * 48;
+  const half = (n, a, b) => `.${n}{animation:${n} ${T}s ease-in-out infinite}@keyframes ${n}{0%,46%{${a}}52%,94%{${b}}100%{${a}}}`;
+  const good = rows.map(([, col], i) => Array.from({ length: 9 }, (_, k) => `<circle class="go" cx="58" cy="${y(i)}" r="3.6" fill="${col}" style="animation-delay:${r1(-k * .44 - i * .15)}s"/>`).join("")).join("");
+  const bad = rows.map(([, col], i) => Array.from({ length: 8 }, (_, k) => {
+    const out = Math.round(16 + rand() * 128), d = r1(-k * .5 - i * .17);
+    return `<circle r="3.6" fill="${col}"><animateMotion dur="4s" begin="${d}s" repeatCount="indefinite" path="M58 ${y(i)}C100 ${y(i)} 110 80 160 80H200C240 80 240 ${out} 296 ${out}"/><animate attributeName="fill" dur="4s" begin="${d}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.55" values="${col};#6b7b8e"/></circle>`;
+  }).join("")).join("");
   card("p-trimodal.svg", {
     title: "TriModal-PVNet", metric: "macro-F1 98.5 EL · 94.1 RGB · 84.5 IR", desc: ["21 solar faults from three kinds of camera image.", "PyTorch · ConvNeXt V2 · CBAM attention"],
-    alt: "TriModal-PVNet: three separate image streams, EL 98.5%, RGB 94.1% and IR 84.5% macro-F1",
-    css: `.d{stroke-dasharray:4 10;animation:d 1.2s linear infinite}@keyframes d{to{stroke-dashoffset:-28}}.n{animation:n 2.4s ease-in-out infinite}@keyframes n{50%{opacity:.35}}`,
-    art: rows.map(([l, v, col], i) => {
-      const y = 32 + i * 48;
-      let g = "";
-      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) g += `<rect class="n" x="${20 + a * 12}" y="${y - 17 + b * 12}" width="10" height="10" rx="1.5" fill="${col}" fill-opacity="${[.35, .6, .9][(a * 2 + b + i) % 3]}" style="animation-delay:${r1((a + b) * .3)}s"/>`;
-      let net = "";
-      [0, 1, 2, 3].forEach((k) => { const hh = 34 - k * 6; net += `<rect x="${112 + k * 20}" y="${y - hh / 2}" width="12" height="${hh}" rx="3" fill="${C.bg2}" stroke="${col}" stroke-width="1.6"/>`; });
-      return `${g}<text class="m" x="64" y="${y + 5}" font-size="13" font-weight="700" fill="${col}">${l}</text><path class="d" d="M94 ${y}H110M186 ${y}H226" stroke="${col}" stroke-width="2.5"/>${net}
-<rect x="232" y="${y - 6}" width="100" height="12" rx="6" fill="${C.bg2}"/><rect x="232" y="${y - 6}" width="${v}" height="12" rx="6" fill="${col}"/><text class="m" x="390" y="${y + 5}" font-size="14" font-weight="700" text-anchor="end" fill="#fff">${v}%</text>`;
-    }).join(""),
+    alt: "TriModal-PVNet: with one network each, three image streams stay separate and score 92.4% macro-F1. Through one shared network they scramble and score 3.6%",
+    css: `${STILL}.go{animation:go 4s linear infinite}@keyframes go{to{transform:translateX(238px)}}
+${half("a", "opacity:1", "opacity:0")}${half("z", "opacity:0", "opacity:1")}${half("n0", "transform:none", "transform:translateY(48px)")}${half("n2", "transform:none", "transform:translateY(-48px)")}
+@media (prefers-reduced-motion:reduce){.z{opacity:0}}`,
+    art: `${rows.map(([l, col], i) => `<text class="m" x="16" y="${y(i) + 5}" font-size="14" font-weight="700" fill="${col}">${l}</text><path d="M56 ${y(i)}H296" stroke="${col}" stroke-width="2" opacity=".2"/>`).join("")}
+<g class="a">${good}</g><g class="z"><g class="mv">${bad}</g></g>
+${rows.map(([, col], i) => `<g class="n${i}"><rect x="136" y="${y(i) - 17}" width="84" height="34" rx="8" fill="${C.card}" stroke="${col}" stroke-width="2"/></g>`).join("")}
+<g class="a">${rows.map((_, i) => `<text class="m" x="178" y="${y(i) + 5}" font-size="13" font-weight="700" text-anchor="middle" fill="${C.text}">own net</text>`).join("")}<text class="m" x="394" y="80" font-size="25" font-weight="700" text-anchor="end" fill="${C.green}">92.4%</text></g>
+<g class="z"><rect x="130" y="52" width="96" height="56" rx="8" fill="${C.card}" stroke="${C.pink}" stroke-width="2.5"/><text class="m" x="178" y="85" font-size="13" font-weight="700" text-anchor="middle" fill="${C.text}">shared</text><text class="m" x="394" y="80" font-size="25" font-weight="700" text-anchor="end" fill="${C.pink}">3.6%</text></g>
+<text class="m" x="394" y="101" font-size="12" text-anchor="end" fill="${C.muted}">macro-F1</text>`,
   });
 }
 
@@ -253,23 +308,25 @@ ${groups.map((d, i) => `<path class="e" d="${d}" fill="${col}" style="animation-
 }
 
 function rag() {
-  // Two rankings are fused into one with reciprocal rank fusion (k = 60).
-  const vec = ["B", "A", "D", "C"], txt = ["A", "C", "B", "D"];
-  const score = (d) => 1 / (61 + vec.indexOf(d)) + 1 / (61 + txt.indexOf(d));
-  const out = [...vec].sort((a, b) => score(b) - score(a));
-  const col = { A: C.green, B: C.blue, C: C.amber, D: C.pink };
-  const y = (i) => 36 + i * 30;
-  const pill = (x, d, i, w) => `<rect x="${x}" y="${y(i)}" width="${w}" height="22" rx="6" fill="${C.card}" stroke="${col[d]}" stroke-opacity=".7"/><text class="m" x="${x + 9}" y="${y(i) + 15.5}" font-size="12" font-weight="700" fill="${col[d]}">${d}</text><path d="M${x + 25} ${y(i) + 11}h${w - 36}" stroke="${C.border}" stroke-width="5" stroke-linecap="round"/>`;
-  const links = ["A", "B", "C", "D"].map((d, i) => {
-    const o = y(out.indexOf(d)) + 11;
-    return `<path class="q" d="M112 ${y(vec.indexOf(d)) + 11}C136 ${y(vec.indexOf(d)) + 11} 132 ${o} 156 ${o}M298 ${y(txt.indexOf(d)) + 11}C274 ${y(txt.indexOf(d)) + 11} 278 ${o} 254 ${o}" fill="none" stroke="${col[d]}" stroke-width="2" style="animation-delay:${i * -.4}s"/>`;
-  }).join("");
+  // The site's search slider, with the same example ranks and real rank fusion (k = 60).
+  const docs = [["Stop overfitting with dropout", 2, 2], ["Why networks memorise their data", 1, 4], ["Fix: 3D model viewer won't stop", 4, 1], ["Picking a learning rate", 3, 3]];
+  const T = 12, order = (w) => docs.map(([, v, k], i) => [w / (60 + v) + (1 - w) / (60 + k), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((e) => e[1]);
+  // Slider positions with the share of the loop each one is held for.
+  const stops = [[.5, 0, 14], [0, 24, 38], [.5, 48, 64], [1, 74, 88], [.5, 98, 100]];
+  const frames = (f) => stops.map(([w, a, b]) => `${a}%,${b}%{${f(w)}}`).join("");
+  const X = (w) => r1(84 + w * 226), row = 26;
+  const css = docs.map((_, i) => `.d${i}{animation:d${i} ${T}s ease-in-out infinite}@keyframes d${i}{${frames((w) => `transform:translateY(${order(w).indexOf(i) * row}px)`)}}`).join("");
+  const right = frames((w) => `opacity:${order(w)[0] === 0 ? 1 : 0}`), wrong = frames((w) => `opacity:${order(w)[0] === 0 ? 0 : 1}`);
   card("p-rag.svg", {
     title: "Ask Your Documents", tag: "code ↗", metric: "recall@1 0.66 → 0.76 with hybrid search", desc: ["Document Q&amp;A with clickable citations.", "FastAPI · pgvector · React · TypeScript"],
-    alt: "Ask Your Documents: vector and full-text rankings are fused into one ranking",
-    css: `.q{stroke-dasharray:5 5;animation:q 1s linear infinite}@keyframes q{to{stroke-dashoffset:-10}}.z{animation:z 2s ease-in-out infinite}@keyframes z{50%{opacity:.25}}`,
-    art: `<text class="m" x="20" y="24" font-size="12" fill="${C.muted}">vector</text><text class="m" x="205" y="24" font-size="12" text-anchor="middle" font-weight="700" fill="${C.green}">fused</text><text class="m" x="390" y="24" font-size="12" text-anchor="end" fill="${C.muted}">full-text</text>
-${links}${vec.map((d, i) => pill(20, d, i, 92)).join("")}${txt.map((d, i) => pill(298, d, i, 92)).join("")}${out.map((d, i) => pill(156, d, i, 98)).join("")}<rect class="z" x="153" y="33" width="104" height="28" rx="9" fill="none" stroke="${C.green}" stroke-width="2.5"/>`,
+    alt: "Ask Your Documents: a slider moves between keyword and vector search. The right answer ranks first only when the two are blended. Example data",
+    css: `${css}.k{transform:translateX(${X(.5)}px);animation:k ${T}s ease-in-out infinite}@keyframes k{${frames((w) => `transform:translateX(${X(w)}px)`)}}
+.y{animation:y ${T}s linear infinite}@keyframes y{${right}}.n{opacity:0;animation:n ${T}s linear infinite}@keyframes n{${wrong}}
+@media (prefers-reduced-motion:reduce){${docs.map((_, i) => `.d${i}{transform:translateY(${order(.5).indexOf(i) * row}px)}`).join("")}}`,
+    art: `<text class="m" x="14" y="19" font-size="11.5" fill="${C.muted}"><tspan fill="${C.green}">?</tspan> stop my model overfitting</text>
+<text class="m y" x="396" y="19" font-size="11.5" font-weight="700" text-anchor="end" fill="${C.green}">✓ right answer first</text><text class="m n" x="396" y="19" font-size="11.5" font-weight="700" text-anchor="end" fill="${C.pink}">✗ wrong page first</text>
+${docs.map(([s], i) => `<g class="d${i}"><rect x="14" y="28" width="382" height="22" rx="6" fill="${C.card}" stroke="${i ? C.border : C.green}" stroke-width="${i ? 1 : 2}"/><text class="s" x="26" y="43.5" font-size="12.5" ${i ? `fill="${C.muted}"` : `font-weight="700" fill="#fff"`}>${esc(s)}</text></g>`).join("")}
+<text class="m" x="14" y="150" font-size="12" fill="${C.muted}">keyword</text><text class="m" x="396" y="150" font-size="12" text-anchor="end" fill="${C.muted}">vector</text><path d="M84 146H310" transform="translate(4 0)" stroke="${C.border}" stroke-width="6" stroke-linecap="round"/><g class="k"><circle cx="4" cy="146" r="8.5" fill="${C.green}"/><circle cx="4" cy="146" r="3" fill="${C.bg}"/></g>`,
   });
 }
 
@@ -297,15 +354,17 @@ function cheetah() {
   const rot = (n, a, b, d = 0) => `.${n}{transform:rotate(${(a + b) / 2}deg);transform-origin:0 0;animation:${n} .7s ease-in-out ${d}s infinite alternate}@keyframes ${n}{from{transform:rotate(${a}deg)}to{transform:rotate(${b}deg)}}`;
   let grid = "";
   for (let i = 0; i < 14; i++) grid += `<path d="M${i * 41} 128L${i * 41 - 60} 160" stroke="${C.border}" stroke-width="1.5"/>`;
+  const runner = `<g class="o" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">${leg("h", 150, 58, [[14, 26], [-20, 20], [13, 13]], C.blue)}${leg("f", 250, 58, [[-12, 25], [17, 21], [10, 10]], C.amber)}<path d="M150 58H250" stroke="${C.green}" stroke-width="14"/><path d="M250 58L275 34" stroke="${C.green}" stroke-width="13"/><path d="M275 34H290" stroke="${C.green}" stroke-width="13"/>
+<g fill="${C.bg}" stroke="none"><circle cx="150" cy="58" r="3.5"/><circle cx="250" cy="58" r="3.5"/><circle cx="281" cy="32" r="2.5"/></g></g>`;
   card("p-cheetah.svg", {
     title: "HalfCheetah RL", tag: "code ↗", metric: "PPO · MuJoCo · Stable-Baselines3", desc: ["Teaches a simulated two-legged cheetah to run,", "with a log of every setup problem and its fix."],
-    alt: "HalfCheetah RL: a jointed stick-figure cheetah runs across a moving floor",
+    alt: "HalfCheetah RL: a jointed stick-figure cheetah sprints across a moving floor, trailing afterimages",
     css: `${rot("h1", 34, -30)}${rot("h2", -14, 26, -.15)}${rot("h3", 20, -22, -.25)}${rot("f1", -36, 30, -.2)}${rot("f2", 22, -20, -.35)}${rot("f3", -14, 18, -.4)}
 .o{animation:o .7s ease-in-out infinite alternate}@keyframes o{from{transform:translateY(-4px) rotate(-2deg)}to{transform:translateY(3px) rotate(2deg)}}.o{transform-origin:200px 60px}
+.g1 *{animation-delay:-.62s}.g2 *{animation-delay:-.54s}.g3 *{animation-delay:-.46s}
 .g{animation:g .55s linear infinite}@keyframes g{to{transform:translateX(-41px)}}.t{stroke-dasharray:26 40;animation:t .8s linear infinite}@keyframes t{to{stroke-dashoffset:66}}`,
     art: `<path d="M0 128H${CW}" stroke="${C.green}" stroke-width="2" opacity=".7"/><g class="g">${grid}</g><path class="t" d="M12 44H96M30 66H112M8 88H88" stroke="${C.blue}" stroke-width="2" opacity=".5"/>
-<g transform="translate(0 12)"><g class="o" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">${leg("h", 150, 58, [[14, 26], [-20, 20], [13, 13]], C.blue)}${leg("f", 250, 58, [[-12, 25], [17, 21], [10, 10]], C.amber)}<path d="M150 58H250" stroke="${C.green}" stroke-width="14"/><path d="M250 58L275 34" stroke="${C.green}" stroke-width="13"/><path d="M275 34H290" stroke="${C.green}" stroke-width="13"/>
-<g fill="${C.bg}" stroke="none"><circle cx="150" cy="58" r="3.5"/><circle cx="250" cy="58" r="3.5"/><circle cx="281" cy="32" r="2.5"/></g></g></g>`,
+${[[-86, .1, "g3"], [-58, .2, "g2"], [-30, .36, "g1"], [0, 1, "g0"]].map(([x, o, k]) => `<g class="${k}" transform="translate(${x + 24} 12)" opacity="${o}">${runner}</g>`).join("")}`,
   });
 }
 
@@ -338,6 +397,6 @@ function more() {
   });
 }
 
-banner(); headers(); tiles();
+banner(); headers(); results();
 fadnet(); trimodal(); pathfinder(); rag(); grantha(); cheetah(); spotify(); more();
 console.log("SVGs written to", OUT);

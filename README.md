@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ashvathram.github.io"><img src="assets/readme/banner.svg" width="100%" alt="Ashvathram, ML and Software Engineer. A pathfinding search spreads around the letters of the name, then traces the shortest route past it." /></a>
+  <a href="https://ashvathram.github.io"><img src="assets/readme/banner.svg" width="100%" alt="Ashvathram, ML and Software Engineer. A maze made from the letters of the name. A search finds a route, then a wall is drawn and the goal is dragged away, and the route changes each time." /></a>
 </p>
 
 <p align="center">
@@ -13,10 +13,44 @@ I'm a Computer Science undergraduate at **SASTRA Deemed to be University**, grad
 **I'm looking for software engineering and ML internships.**
 
 <p align="center">
-  <img src="assets/readme/t-map.svg" width="270" alt="91.51% mAP@0.5 on FADNet, against 90.8% for the HOTSPOT-YOLO benchmark" />
-  <img src="assets/readme/t-f1.svg" width="270" alt="TriModal-PVNet macro-F1: 3.6% with a shared backbone, 92.4% with isolated backbones" />
-  <img src="assets/readme/t-5th.svg" width="270" alt="5th nationally at the GDG Stack Unknown Hackathon with Grantha PG-OCR" />
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/readme/results-phone.svg" />
+    <img src="assets/readme/results.svg" width="100%" alt="91.51% mAP@0.5 on FADNet, against a 90.8% benchmark. TriModal-PVNet macro-F1: 3.6% with one shared network, 92.4% with one each. 5th nationally at the GDG Stack Unknown Hackathon with Grantha PG-OCR." />
+  </picture>
 </p>
+
+<h2><img src="assets/readme/h-site.svg" height="46" alt="The site" /></h2>
+
+These are recordings of the real site. [**Play with it yourself →**](https://ashvathram.github.io)
+
+<p align="center">
+  <a href="https://ashvathram.github.io/#p-fadnet"><img src="assets/readme/clip-lens.gif" width="410" alt="Moving a thermal lens over solar panels until all three hotspots are found" /></a>
+  <a href="https://ashvathram.github.io/#p-rag"><img src="assets/readme/clip-search.gif" width="410" alt="Dragging a slider between keyword and vector search. The right answer is first only when they are blended" /></a>
+  <a href="https://ashvathram.github.io/#p-rl"><img src="assets/readme/clip-pole.gif" width="410" alt="Training an agent to balance a pole in the browser, then poking it" /></a>
+  <a href="https://ashvathram.github.io/#skills"><img src="assets/readme/clip-skills.gif" width="410" alt="Dragging a network that links each project to the skills it uses" /></a>
+</p>
+
+<details>
+<summary><b>Everything you can play with</b></summary>
+<br>
+
+<p align="center">
+  <a href="https://ashvathram.github.io"><img src="assets/preview.png" width="100%" alt="The portfolio site: the maze on the home page and the project demos on desktop, and the home page on a phone" /></a>
+</p>
+
+Almost everything on it can be played with:
+
+- **Solve a maze made of my name.** Draw walls, drag the start and goal, and compare breadth-first, A* and greedy search.
+- **Find faults with a thermal lens** sweeping over solar panels.
+- **Break a model on purpose** by switching TriModal-PVNet to one shared backbone.
+- **Tune a search engine** between keyword and vector results.
+- **Train an agent** to balance a pole. It learns in your browser in a few seconds, and then you can poke it.
+- **Drag the skills network** to see which project used what.
+- **Use the terminal.** Start with `help`.
+
+</details>
+
+The lens and search demos use made-up data, and the pole agent is a small one written for the site. None of them run my actual project models.
 
 <h2><img src="assets/readme/h-projects.svg" height="46" alt="Projects" /></h2>
 
@@ -45,24 +79,6 @@ I'm a Computer Science undergraduate at **SASTRA Deemed to be University**, grad
 
 </details>
 
-<h2><img src="assets/readme/h-site.svg" height="46" alt="The site" /></h2>
-
-<p align="center">
-  <a href="https://ashvathram.github.io"><img src="assets/preview.png" width="100%" alt="The portfolio site: the maze on the home page and the project demos on desktop, and the home page on a phone" /></a>
-</p>
-
-Almost everything on it can be played with:
-
-- **Solve a maze made of my name.** Draw walls, drag the start and goal, and compare breadth-first, A* and greedy search.
-- **Find faults with a thermal lens** sweeping over solar panels.
-- **Break a model on purpose** by switching TriModal-PVNet to one shared backbone.
-- **Tune a search engine** between keyword and vector results.
-- **Train an agent** to balance a pole. It learns in your browser in a few seconds, and then you can poke it.
-- **Drag the skills network** to see which project used what.
-- **Use the terminal.** Start with `help`.
-
-The lens and search demos use made-up data, and the pole agent is a small one written for the site. None of them run my actual project models.
-
 <h2><img src="assets/readme/h-code.svg" height="46" alt="How it works" /></h2>
 
 The site is plain HTML, CSS and JavaScript, with no framework and no build step. The demos work by mouse, touch or keyboard, pause when they're off screen, and hold still for visitors who prefer reduced motion. Every push to `main` publishes it through GitHub Pages.
@@ -85,6 +101,7 @@ python -m http.server 8000   # then open http://localhost:8000
 | `js/terminal.js` | The terminal and its commands |
 | `js/lab.js` | Drawing helpers the demos share |
 | `assets/readme/build.mjs` | Draws the animated graphics in this README |
+| `assets/readme/record.mjs` | Records the demo clips in this README |
 
 <details>
 <summary><b>Edit the content</b></summary>
@@ -122,10 +139,16 @@ The theme lives in the `:root` block of `style.css`. Changing `--accent` recolou
 <summary><b>Redraw the README graphics</b></summary>
 <br>
 
-The graphics are SVGs animated with CSS, and need no packages. The searches in the banner and the PathFinder card are real runs, computed when the files are built.
+The graphics are animated SVGs, and need no packages. The searches in the banner and the PathFinder card are real runs, computed when the files are built.
 
 ```bash
 node assets/readme/build.mjs
+```
+
+The clips are recorded from the site in a headless browser. That needs Edge or Chrome, and Python with Pillow.
+
+```bash
+node assets/readme/record.mjs
 ```
 
 </details>
