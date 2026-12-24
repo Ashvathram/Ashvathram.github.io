@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 270" width="410" height="270" role="img" aria-label="Everything else: browse all public repositories on GitHub">
+<title>Everything else: browse all public repositories on GitHub</title>
+<style>
+.m{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}.s{font-family:Inter,'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+.n{animation:n 9s steps(1) infinite backwards}@keyframes n{0%{opacity:0}.5%,100%{opacity:1}}.c{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="k"><rect width="410" height="270" rx="14"/></clipPath><clipPath id="a"><rect width="410" height="160"/></clipPath></defs>
+<g clip-path="url(#k)"><rect width="410" height="270" fill="#141c26"/><g clip-path="url(#a)"><rect width="410" height="160" fill="#0b0f14"/><text class="m" x="20" y="30" font-size="14" fill="#d7e0ea"><tspan fill="#38e8a0">$</tspan> ls ~/repos <tspan class="c" fill="#38e8a0">▍</tspan></text><g class="n" style="animation-delay:0.4s"><text class="m" x="20" y="56" font-size="13.5" fill="#5ab4ff">Ashvathram.github.io</text><text class="m" x="390" y="56" font-size="12.5" text-anchor="end" fill="#8a9bb0">you are here</text></g><g class="n" style="animation-delay:0.7s"><text class="m" x="20" y="78" font-size="13.5" fill="#5ab4ff">pathfinder-api</text><text class="m" x="390" y="78" font-size="12.5" text-anchor="end" fill="#8a9bb0">Python</text></g><g class="n" style="animation-delay:0.9s"><text class="m" x="20" y="100" font-size="13.5" fill="#5ab4ff">neetcode-submissions</text><text class="m" x="390" y="100" font-size="12.5" text-anchor="end" fill="#8a9bb0">Python</text></g><g class="n" style="animation-delay:1.2s"><text class="m" x="20" y="122" font-size="13.5" fill="#5ab4ff">Ashvathram</text><text class="m" x="390" y="122" font-size="12.5" text-anchor="end" fill="#8a9bb0">profile</text></g><g class="n" style="animation-delay:1.4s"><text class="m" x="20" y="144" font-size="13.5" fill="#5ab4ff">…</text><text class="m" x="390" y="144" font-size="12.5" text-anchor="end" fill="#8a9bb0"></text></g></g><path d="M0 160.5H410" stroke="#223041"/>
+<text class="s" x="20" y="191" font-size="18" font-weight="700" fill="#fff">Everything else</text><text class="m" x="390" y="190" font-size="13" text-anchor="end" fill="#38e8a0">repos ↗</text>
+<text class="m" x="20" y="214" font-size="12.5" fill="#ffb86b">smaller tools and experiments</text>
+<text class="s" x="20" y="236" font-size="13" fill="#8a9bb0">Browse all my public repositories on GitHub.</text></g>
+<rect x=".5" y=".5" width="409" height="269" rx="14" fill="none" stroke="#223041"/>
+</svg>

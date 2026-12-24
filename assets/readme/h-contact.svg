@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 46" width="330" height="46" role="img" aria-label="ashvathram">
+<title>ashvathram</title>
+<style>
+.m{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}.s{font-family:Inter,'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+.c{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x=".5" y=".5" width="329" height="45" rx="10" fill="#0b0f14" stroke="#223041"/><rect x="0" y="11" width="4" height="24" rx="2" fill="#38e8a0"/>
+<text class="m" x="20" y="30" font-size="19" font-weight="700" fill="#fff"><tspan fill="#38e8a0">$</tspan> <tspan fill="#5ab4ff">ping</tspan> ashvathram <tspan class="c" fill="#38e8a0">▍</tspan></text>
+</svg>
