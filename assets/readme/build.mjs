@@ -198,7 +198,7 @@ function fadnet() {
     return `<g class="b" style="animation-delay:${r1((x + 60) / CW * 4)}s"><rect x="${r1(x)}" y="${r1(yy)}" width="66" height="58" rx="3" fill="none" stroke="${C.green}" stroke-width="2.5"/><rect x="${r1(x - 1)}" y="${r1(yy)}" width="54" height="14" fill="${C.green}"/><text class="m" x="${r1(x + 4)}" y="${r1(yy + 11)}" font-size="10.5" font-weight="700" fill="${C.bg}">hotspot</text></g>`;
   }).join("");
   card("p-fadnet.svg", {
-    title: "FADNet", metric: "91.51% mAP@0.5 · beats HOTSPOT-YOLO", desc: ["Finds defects in thermal images of solar panels.", "YOLOv11m + attention · FastAPI · React · Docker"],
+    title: "FADNet", tag: "live ↗", metric: "91.51% mAP@0.5 · beats HOTSPOT-YOLO", desc: ["Finds defects in thermal images of solar panels.", "YOLOv11m + attention · FastAPI · React · Docker"],
     alt: "FADNet: a scan line crosses thermal images of solar panels and draws boxes around hotspots",
     css: `.b{animation:b 8s linear infinite backwards}@keyframes b{0%{opacity:0}2%,45%{opacity:1}50%,100%{opacity:0}}.x{transform:translateX(-60px);animation:x 8s linear infinite}@keyframes x{0%{transform:translateX(-40px)}50%,100%{transform:translateX(${CW + 40}px)}}`,
     art: `<defs><linearGradient id="q"><stop offset="0" stop-color="${C.green}" stop-opacity="0"/><stop offset="1" stop-color="${C.green}" stop-opacity=".45"/></linearGradient></defs>${cells}${boxes}<g class="x"><rect x="-40" width="40" height="${AH}" fill="url(#q)"/><rect width="2" height="${AH}" fill="${C.green}"/></g>`,

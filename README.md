@@ -21,7 +21,7 @@ I'm a Computer Science undergraduate at **SASTRA Deemed to be University**, grad
 <h2><img src="assets/readme/h-projects.svg" height="46" alt="Projects" /></h2>
 
 <p align="center">
-  <a href="https://ashvathram.github.io/#projects"><img src="assets/readme/p-fadnet.svg" width="410" alt="FADNet: finds defects in thermal images of solar panels. 91.51% mAP@0.5." /></a>
+  <a href="https://huggingface.co/spaces/Raminnit/FADNet-Thermal-Detection"><img src="assets/readme/p-fadnet.svg" width="410" alt="FADNet: finds defects in thermal images of solar panels. 91.51% mAP@0.5. Live demo." /></a>
   <a href="https://ashvathram.github.io/#projects"><img src="assets/readme/p-trimodal.svg" width="410" alt="TriModal-PVNet: classifies 21 solar faults. Macro-F1 98.5% EL, 94.1% RGB, 84.5% IR." /></a>
   <a href="https://ashvathram.github.io/PathFinder/"><img src="assets/readme/p-pathfinder.svg" width="410" alt="PathFinder: watch 18 pathfinding algorithms explore a map you draw. Live demo." /></a>
   <a href="https://github.com/Ashvathram/rag_project"><img src="assets/readme/p-rag.svg" width="410" alt="Ask Your Documents: document Q&A with citations. Hybrid search lifts recall@1 from 0.66 to 0.76." /></a>
@@ -35,7 +35,7 @@ I'm a Computer Science undergraduate at **SASTRA Deemed to be University**, grad
 <summary><b>More about each project</b></summary>
 <br>
 
-- **FADNet:** extends HOTSPOT-YOLO with a CoordAttention neck, SE attention and WIoU-v3 loss over four training stages. It ships as a FastAPI and React app in Docker on Hugging Face Spaces.
+- **FADNet:** extends HOTSPOT-YOLO with a CoordAttention neck, SE attention and WIoU-v3 loss over four training stages. It ships as a FastAPI and React app in Docker on Hugging Face Spaces. [Live](https://huggingface.co/spaces/Raminnit/FADNet-Thermal-Detection)
 - **TriModal-PVNet:** gives electroluminescence, infrared and RGB images a separate ConvNeXt V2 branch each. A shared backbone collapses to 3.6% macro-F1 because of BatchNorm domain shift.
 - **PathFinder:** covers classic search, changing maps, robotics planners and learning agents, with lessons and a benchmark that run in the browser. [Live](https://ashvathram.github.io/PathFinder/) · [Code](https://github.com/Ashvathram/PathFinder) · [API](https://github.com/Ashvathram/pathfinder-api)
 - **Ask Your Documents:** merges pgvector and Postgres full-text results with reciprocal rank fusion. The recall figures come from a labelled eval on large chunks. [Code](https://github.com/Ashvathram/rag_project)
@@ -48,12 +48,24 @@ I'm a Computer Science undergraduate at **SASTRA Deemed to be University**, grad
 <h2><img src="assets/readme/h-site.svg" height="46" alt="The site" /></h2>
 
 <p align="center">
-  <a href="https://ashvathram.github.io"><img src="assets/preview.png" width="100%" alt="The portfolio site: the home page and projects section on desktop, and the home page on a phone" /></a>
+  <a href="https://ashvathram.github.io"><img src="assets/preview.png" width="100%" alt="The portfolio site: the maze on the home page and the project demos on desktop, and the home page on a phone" /></a>
 </p>
+
+Almost everything on it can be played with:
+
+- **Solve a maze made of my name.** Draw walls, drag the start and goal, and compare breadth-first, A* and greedy search.
+- **Find faults with a thermal lens** sweeping over solar panels.
+- **Break a model on purpose** by switching TriModal-PVNet to one shared backbone.
+- **Tune a search engine** between keyword and vector results.
+- **Train an agent** to balance a pole. It learns in your browser in a few seconds, and then you can poke it.
+- **Drag the skills network** to see which project used what.
+- **Use the terminal.** Start with `help`.
+
+The lens and search demos use made-up data, and the pole agent is a small one written for the site. None of them run my actual project models.
 
 <h2><img src="assets/readme/h-code.svg" height="46" alt="How it works" /></h2>
 
-The site is plain HTML, CSS and JavaScript, with no framework and no build step. It adapts to phones and turns animation off for visitors who prefer reduced motion. Every push to `main` publishes it through GitHub Pages.
+The site is plain HTML, CSS and JavaScript, with no framework and no build step. The demos work by mouse, touch or keyboard, pause when they're off screen, and hold still for visitors who prefer reduced motion. Every push to `main` publishes it through GitHub Pages.
 
 ```bash
 git clone https://github.com/Ashvathram/Ashvathram.github.io.git
@@ -66,6 +78,12 @@ python -m http.server 8000   # then open http://localhost:8000
 | `index.html` | All the page content |
 | `style.css` | Theme colours, layout and responsive rules |
 | `script.js` | Typing tagline, mobile menu and scroll reveal |
+| `js/maze.js` | The maze and its three search algorithms |
+| `js/demos.js` | The demos inside the project cards |
+| `js/cartpole.js` | The pole physics and the agent that learns to balance it |
+| `js/skills.js` | The skills network |
+| `js/terminal.js` | The terminal and its commands |
+| `js/lab.js` | Drawing helpers the demos share |
 | `assets/readme/build.mjs` | Draws the animated graphics in this README |
 
 <details>
@@ -77,7 +95,8 @@ python -m http.server 8000   # then open http://localhost:8000
 | Rotating tagline | `phrases` at the top of `script.js` |
 | Profile card | `<pre class="term-body">` in `index.html` |
 | Headline numbers | `.stats` in `<section id="about">` |
-| Skills | `<section id="skills">`, one `.skill-card` per group |
+| Skills | `<section id="skills">`, plus `PROJECTS` in `js/skills.js` for the network |
+| Terminal commands | `COMMANDS` in `js/terminal.js` |
 | Projects | `<section id="projects">`, one `<article class="project">` each |
 | Experience and awards | `<section id="experience">` |
 

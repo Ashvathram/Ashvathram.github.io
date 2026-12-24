@@ -28,7 +28,21 @@
     </ul>
   </nav>
 
-  <header id="top" class="hero">
+  <header id="top">
+    <div class="maze">
+      <canvas id="maze" tabindex="0" role="application" aria-label="Interactive maze built from the name Ashvathram. Arrow keys move, space adds or removes a wall, S and G place the start and goal." aria-describedby="maze-stats"></canvas>
+      <div class="controls maze-controls">
+        <span class="set" role="group" aria-label="Search algorithm">
+          <button type="button" data-algo="bfs" aria-pressed="true">Breadth-first</button><button type="button" data-algo="astar" aria-pressed="false">A*</button><button type="button" data-algo="greedy" aria-pressed="false">Greedy</button>
+        </span>
+        <button type="button" data-maze="random">New maze</button>
+        <button type="button" data-maze="clear">Clear walls</button>
+        <button type="button" data-maze="replay">Replay</button>
+        <span id="maze-stats" class="stat" aria-live="polite"></span>
+      </div>
+      <p class="hint">Draw walls or drag the two dots. The route updates as you go.</p>
+    </div>
+    <div class="hero">
     <div class="hero-text">
       <p class="mono muted">$ whoami</p>
       <h1>Ashvathram B</h1>
@@ -40,9 +54,10 @@
         <a class="btn" href="https://www.linkedin.com/in/ashvathram-b" target="_blank" rel="noopener">LinkedIn ↗</a>
       </div>
     </div>
-    <div class="terminal" aria-hidden="true">
+    <div class="terminal">
       <div class="term-bar"><span></span><span></span><span></span><em>profile.py</em></div>
-<pre class="term-body"><span class="k">class</span> <span class="f">Ashvathram</span>:
+      <div class="term-body" tabindex="0" role="region" aria-label="Terminal output">
+<pre><span class="k">class</span> <span class="f">Ashvathram</span>:
     location  = <span class="s">"Chennai, India"</span>
     education = <span class="s">"B.Tech CSE, SASTRA '27"</span>
     focus     = [<span class="s">"Computer Vision"</span>,
@@ -52,6 +67,11 @@
                  <span class="s">"React"</span>, <span class="s">"Docker"</span>,
                  <span class="s">"PostgreSQL"</span>]
     open_to   = <span class="s">"SWE / ML internships"</span>  <span class="c"># 👋</span></pre>
+        <div id="term-log" role="log"></div>
+      </div>
+      <form id="term-form" class="term-form"><label for="term-input">$</label><input id="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help" aria-label="Terminal command" /></form>
+      <div class="controls term-keys"><button type="button" data-run="help">help</button><button type="button" data-run="projects">projects</button><button type="button" data-run="train">train</button><button type="button" data-run="maze">maze</button></div>
+    </div>
     </div>
   </header>
 
@@ -74,6 +94,10 @@
 
     <section id="skills" class="section">
       <h2><span class="num">02.</span> skills</h2>
+      <div class="graph">
+        <canvas id="graph" tabindex="0" role="application" aria-label="Network linking my projects to the skills they use. Arrow keys move between items, Enter opens a project." aria-describedby="graph-stats"></canvas>
+        <p id="graph-stats" class="stat" aria-live="polite">Drag anything. Click a project to open it.</p>
+      </div>
       <div class="skills">
         <div class="skill-card"><h3>Languages</h3><ul><li>Python</li><li>C++</li><li>SQL</li></ul></div>
         <div class="skill-card"><h3>Deep Learning &amp; CV</h3><ul><li>PyTorch</li><li>TensorFlow</li><li>OpenCV</li><li>YOLOv11</li><li>ConvNeXt V2</li><li>Hugging Face</li><li>Transfer Learning</li><li>Multimodal Learning</li><li>HTR/OCR</li></ul></div>
@@ -86,8 +110,14 @@
     <section id="projects" class="section">
       <h2><span class="num">03.</span> projects</h2>
       <div class="projects">
-        <article class="project featured">
-          <div class="project-head"><span class="folder">▸</span><h3>FADNet — Solar Thermal Defect Detection</h3></div>
+        <article id="p-fadnet" class="project has-demo">
+          <div class="demo">
+            <canvas id="lens" tabindex="0" role="application" aria-label="Solar panels under a thermal lens. Arrow keys move the lens." aria-describedby="lens-stats"></canvas>
+            <div class="controls"><button type="button" id="lens-all">Reveal all</button><button type="button" id="lens-new">New panels</button><span id="lens-stats" class="stat" aria-live="polite"></span></div>
+            <p class="hint">Move the thermal lens to find the hotspots. Illustration, not model output.</p>
+          </div>
+          <div class="project-head"><span class="folder">▸</span><h3>FADNet — Solar Thermal Defect Detection</h3>
+            <a class="ext" href="https://huggingface.co/spaces/Raminnit/FADNet-Thermal-Detection" target="_blank" rel="noopener" aria-label="FADNet live demo on Hugging Face">live ↗</a></div>
           <p class="metric">91.51% mAP@0.5 · beats HOTSPOT-YOLO (90.8%)</p>
           <ul>
             <li>Reproduced and extended HOTSPOT-YOLO across four progressive training stages with a custom CoordAttention neck, SE channel attention and WIoU-v3 loss.</li>
@@ -97,7 +127,12 @@
           <p class="tags">YOLOv11m · PyTorch · OpenCV · FastAPI · React · Vite · TypeScript · Docker</p>
         </article>
 
-        <article class="project featured">
+        <article id="p-trimodal" class="project has-demo">
+          <div class="demo">
+            <canvas id="streams" role="img" aria-label="Three image streams passing through their backbones" aria-describedby="net-stats"></canvas>
+            <div class="controls"><span class="set" role="group" aria-label="Backbone type"><button type="button" data-net="isolated" aria-pressed="true">Isolated</button><button type="button" data-net="shared" aria-pressed="false">Shared</button></span></div>
+            <p id="net-stats" class="hint" aria-live="polite">One backbone each: 92.4% macro-F1 (EL 98.5%, RGB 94.1%, IR 84.5%).</p>
+          </div>
           <div class="project-head"><span class="folder">▸</span><h3>TriModal-PVNet — Multimodal PV Fault Classification</h3></div>
           <p class="metric">Macro-F1: EL 98.5% · RGB 94.1% · IR 84.5% · 21 classes</p>
           <ul>
@@ -108,15 +143,16 @@
           <p class="tags">PyTorch · timm · ConvNeXt V2 · CBAM</p>
         </article>
 
-        <article class="project">
-          <div class="project-head"><span class="folder">▸</span><h3>Grantha PG-OCR</h3>
-            <a class="ext" href="https://github.com/Ashvathram/grantha-pg-ocr" target="_blank" rel="noopener" aria-label="Grantha PG-OCR on GitHub">code ↗</a></div>
-          <p class="metric">5th nationally · GDG Stack Unknown Hackathon</p>
-          <p>A PostgreSQL-native OCR pipeline for palm-leaf Grantha manuscripts. Recognition runs in PL/Python, and text and embeddings are stored in pgvector, TSVECTOR and JSONB for search and indexing. Presented to Japanese collaborators at the TATTVA Workshop.</p>
-          <p class="tags">PostgreSQL · pgvector · PL/Python</p>
-        </article>
-
-        <article class="project">
+        <article id="p-rag" class="project has-demo">
+          <div class="demo">
+            <div class="fusion">
+              <p class="query">how do I stop my model overfitting?</p>
+              <ol id="fusion"></ol>
+              <label class="slide"><span>keyword</span><input id="fusion-weight" type="range" min="0" max="100" value="50" aria-label="Balance between keyword and vector search" /><span>vector</span></label>
+            </div>
+            <div class="controls"><span id="fusion-stats" class="stat" aria-live="polite"></span></div>
+            <p class="hint">Drag the slider to re-rank. Example data, real rank fusion.</p>
+          </div>
           <div class="project-head"><span class="folder">▸</span><h3>Ask Your Documents — Hybrid-Search RAG</h3>
             <a class="ext" href="https://github.com/Ashvathram/rag_project" target="_blank" rel="noopener" aria-label="Hybrid-search RAG on GitHub">code ↗</a></div>
           <p class="metric">recall@1 0.66 → 0.76 with hybrid search on large chunks</p>
@@ -124,7 +160,13 @@
           <p class="tags">FastAPI · PostgreSQL · pgvector · React · TypeScript · Docker</p>
         </article>
 
-        <article class="project">
+        <article id="p-rl" class="project has-demo">
+          <div class="demo">
+            <canvas id="pole" role="img" aria-label="A cart balancing a pole" aria-describedby="pole-stats"></canvas>
+            <div class="controls"><button type="button" id="pole-train" class="go">Train it</button><button type="button" id="pole-left">Poke left</button><button type="button" id="pole-right">Poke right</button></div>
+            <p id="pole-stats" class="stat line"></p>
+            <p class="hint">A small Q-learning agent that learns live in your browser. It isn't the HalfCheetah model.</p>
+          </div>
           <div class="project-head"><span class="folder">▸</span><h3>HalfCheetah RL — PPO in MuJoCo</h3>
             <a class="ext" href="https://github.com/Ashvathram/Reinforcement_Learning" target="_blank" rel="noopener" aria-label="RL code on GitHub">code ↗</a></div>
           <p class="metric">PPO agent · continuous control</p>
@@ -132,19 +174,27 @@
           <p class="tags">Stable-Baselines3 · MuJoCo · Gymnasium · PyTorch</p>
         </article>
 
-        <article class="project">
-          <div class="project-head"><span class="folder">▸</span><h3>Spotify Taste</h3>
-            <a class="ext" href="https://spotify-taste-alxpezrachcakrprmwwyq5.streamlit.app/" target="_blank" rel="noopener" aria-label="Spotify Taste live demo">live ↗</a></div>
-          <p>A Streamlit app that visualizes my own music listening.</p>
-          <p class="tags">Python · Streamlit</p>
-        </article>
-
-        <article class="project">
+        <article id="p-pathfinder" class="project">
           <div class="project-head"><span class="folder">▸</span><h3>PathFinder</h3>
             <a class="ext" href="https://ashvathram.github.io/PathFinder/" target="_blank" rel="noopener" aria-label="PathFinder live demo">live ↗</a>
             <a class="ext" href="https://github.com/Ashvathram/PathFinder" target="_blank" rel="noopener" aria-label="PathFinder on GitHub">code ↗</a></div>
           <p>Draw a map, watch 18 pathfinding algorithms explore it, and race two side by side.</p>
           <p class="tags">React · TypeScript · Flask · Algorithms</p>
+        </article>
+
+        <article id="p-grantha" class="project">
+          <div class="project-head"><span class="folder">▸</span><h3>Grantha PG-OCR</h3>
+            <a class="ext" href="https://github.com/Ashvathram/grantha-pg-ocr" target="_blank" rel="noopener" aria-label="Grantha PG-OCR on GitHub">code ↗</a></div>
+          <p class="metric">5th nationally · GDG Stack Unknown Hackathon</p>
+          <p>A PostgreSQL-native OCR pipeline for palm-leaf Grantha manuscripts. Recognition runs in PL/Python, and text and embeddings are stored in pgvector, TSVECTOR and JSONB for search and indexing. Presented to Japanese collaborators at the TATTVA Workshop.</p>
+          <p class="tags">PostgreSQL · pgvector · PL/Python</p>
+        </article>
+
+        <article id="p-spotify" class="project">
+          <div class="project-head"><span class="folder">▸</span><h3>Spotify Taste</h3>
+            <a class="ext" href="https://spotify-taste-alxpezrachcakrprmwwyq5.streamlit.app/" target="_blank" rel="noopener" aria-label="Spotify Taste live demo">live ↗</a></div>
+          <p>A Streamlit app that visualizes my own music listening.</p>
+          <p class="tags">Python · Streamlit</p>
         </article>
       </div>
       <p class="more"><a href="https://github.com/Ashvathram?tab=repositories" target="_blank" rel="noopener">See all repositories on GitHub ↗</a></p>
@@ -190,9 +240,15 @@
   </main>
 
   <footer class="footer mono muted">
-    <p>© <span id="year"></span> Ashvathram B · built with plain HTML/CSS/JS</p>
+    <p>© <span id="year"></span> Ashvathram B · built with plain HTML/CSS/JS, demos included</p>
   </footer>
 
+  <script src="js/lab.js"></script>
+  <script src="js/maze.js"></script>
+  <script src="js/cartpole.js"></script>
+  <script src="js/demos.js"></script>
+  <script src="js/skills.js"></script>
+  <script src="js/terminal.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
