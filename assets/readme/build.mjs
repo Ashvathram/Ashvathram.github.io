@@ -76,6 +76,11 @@ const steps = (attr, T, list) => {
   const l = list.filter((e, i) => !i || e[1] !== list[i - 1][1]);
   return `<animate attributeName="${attr}" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${l.map(([t], i) => i ? +(t / T).toFixed(4) : 0).join(";")}" values="${l.map((e) => e[1]).join(";")}"/>`;
 };
+// The same, but gliding between [seconds, value] keys.
+const glide = (attr, T, list) => {
+  const l = [...(list[0][0] > 0 ? [[0, list[0][1]]] : []), ...list, ...(list.at(-1)[0] < T ? [[T, list.at(-1)[1]]] : [])];
+  return `<animate attributeName="${attr}" dur="${T}s" repeatCount="indefinite" keyTimes="${l.map(([t]) => +(t / T).toFixed(4)).join(";")}" values="${l.map((e) => e[1]).join(";")}"/>`;
+};
 // SVG timelines ignore the reduced-motion setting, so moving art gets a still twin.
 const STILL = `.st{display:none}@media (prefers-reduced-motion:reduce){.mv{display:none}.st{display:inline}}`;
 
@@ -116,7 +121,11 @@ function banner() {
   const first = solve(), FLOOD = 3.2, waves = new Map();
   for (const [x, y, d] of first.order) waves.set(d, (waves.get(d) ?? "") + sq(x, y));
   const maxD = Math.max(...waves.keys());
-  const flood = [...waves].map(([d, s]) => `<path class="w" d="${s}" fill="hsl(${r1(212 - 58 * d / maxD)} 80% 62%)" style="animation-delay:${(d / maxD * FLOOD).toFixed(2)}s"/>`).join("");
+  // Everything in this banner uses SVG timelines: mixed with CSS ones, the two clocks can drift apart.
+  const flood = [...waves].map(([d, s]) => {
+    const t = d / maxD * FLOOD + .05;
+    return `<path d="${s}" fill="hsl(${r1(212 - 58 * d / maxD)} 80% 62%)" opacity="0">${glide("opacity", T, [[t, 0], [t + .07, 1], [t + 1, .26]])}</path>`;
+  }).join("");
   const route = [[0, line(first.path)]], count = [[0, 0], [FLOOD + .9, first.path.length - 1]];
   const hand = [[0, at([44, 15])]], pin = [[0, at(goal)]], blocks = [];
   let t = FLOOD + 1.6;
@@ -143,34 +152,28 @@ function banner() {
   }
   if (t > T - 2) throw new Error(`Banner timeline is too long: ${t}`);
 
-  const pct = (s) => r1(s / T * 100);
   const move = (list, body, cls = "") => `<g${cls}>${`<animateTransform attributeName="transform" type="translate" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${list.map(([s], i) => i ? +(s / T).toFixed(4) : 0).join(";")}" values="${list.map((e) => e[1].join(" ")).join(";")}"/>`}${body}</g>`;
   const dot = (col) => `<circle class="ring" r="9" fill="none" stroke="${col}" stroke-width="2"/><circle r="7" fill="${col}"/>`;
   const cursor = `<path d="M0 0V21L5.4 16.2L9 24L12.8 22.3L9.3 14.8H16.4Z" fill="#fff" stroke="${C.bg}" stroke-width="1.6"/>`;
   const seen = [...new Set(count.map((c) => c[1]))].filter(Boolean);
   const label = (n, extra = "") => `<text class="m" x="${W - 28}" y="28" font-size="17" text-anchor="end" fill="${C.amber}"${extra}>route: ${n} steps`;
   const counter = seen.map((n) => `${label(n, ` opacity="0"`)}${steps("opacity", T, count.map(([s, v]) => [s, v === n ? 1 : 0]))}</text>`).join("");
+  const all = glide("opacity", T, [[0, 1], [T - .7, 1], [T - .1, 0], [T, 0]]);
   const name = [...letters].map((k) => sq(...k.split(",").map(Number))).join("");
   const lineCss = `fill="none" stroke="${C.amber}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
   const still = (c, col) => `<g transform="translate(${at(c).join(" ")})"><circle r="7" fill="${col}"/></g>`;
   svg("banner.svg", W, H, "Ashvathram: a maze built from the letters of the name. A search finds a route, a wall is drawn across it, the goal is dragged away, and the route changes each time", `
 ${STILL}
-.w{opacity:.26;animation:w ${T}s linear infinite backwards}
-@keyframes w{0%{opacity:0}.4%{opacity:1}6%{opacity:.26}100%{opacity:.26}}
-.all{animation:all ${T}s linear infinite}@keyframes all{0%,96%{opacity:1}99.5%,100%{opacity:0}}
-.r{stroke-dasharray:1;animation:r ${T}s ease-in-out infinite}
-@keyframes r{0%,${pct(FLOOD)}%{stroke-dashoffset:1;opacity:0}${pct(FLOOD + .02)}%{stroke-dashoffset:1;opacity:1}${pct(FLOOD + .9)}%,100%{stroke-dashoffset:0;opacity:1}}
-.hand{animation:hand ${T}s linear infinite}@keyframes hand{0%,${pct(FLOOD + .9)}%{opacity:0}${pct(FLOOD + 1.1)}%,${pct(t + .4)}%{opacity:1}${pct(t + .8)}%,100%{opacity:0}}
 .ring{animation:p 2s ease-out infinite}@keyframes p{0%{transform:scale(.7);opacity:1}100%{transform:scale(2.1);opacity:0}}
 .c{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}`,
   `<defs><clipPath id="k"><rect width="${W}" height="${H}" rx="16"/></clipPath><filter id="g" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="9"/></filter></defs>
 <g clip-path="url(#k)"><rect width="${W}" height="${H}" fill="${C.bg}"/>
 <path d="${[...rocks].map((k) => sq(...k.split(",").map(Number))).join("")}" fill="#2a3949"/>
-<g class="mv"><g class="all">${flood}</g></g><g class="st" opacity=".26">${[...waves].map(([d, s]) => `<path d="${s}" fill="hsl(${r1(212 - 58 * d / maxD)} 80% 62%)"/>`).join("")}</g>
+<g class="mv"><g>${all}${flood}</g></g><g class="st" opacity=".26">${[...waves].map(([d, s]) => `<path d="${s}" fill="hsl(${r1(212 - 58 * d / maxD)} 80% 62%)"/>`).join("")}</g>
 <path d="${name}" fill="${C.green}" opacity=".5" filter="url(#g)"/><path d="${name}" fill="${C.green}"/>
-<g class="mv"><g class="all">${blocks.map(([s, d]) => `<path d="${d}" fill="#dbe7f3" opacity="0">${steps("opacity", T, [[0, 0], [s, 1]])}</path>`).join("")}
-<path class="r" d="${route[0][1]}" pathLength="1" ${lineCss}>${steps("d", T, route)}</path>
-<g transform="translate(${at(start).join(" ")})">${dot(C.blue)}</g>${move(pin, dot(C.pink))}<g class="hand">${move(hand, cursor)}</g></g></g>
+<g class="mv"><g>${all}${blocks.map(([s, d]) => `<path d="${d}" fill="#dbe7f3" opacity="0">${steps("opacity", T, [[0, 0], [s, 1]])}</path>`).join("")}
+<path d="${route[0][1]}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0" ${lineCss}>${steps("d", T, route)}${glide("stroke-dashoffset", T, [[FLOOD, 1], [FLOOD + .9, 0]])}${steps("opacity", T, [[0, 0], [FLOOD + .02, 1]])}</path>
+<g transform="translate(${at(start).join(" ")})">${dot(C.blue)}</g>${move(pin, dot(C.pink))}<g opacity="0">${glide("opacity", T, [[FLOOD + .9, 0], [FLOOD + 1.1, 1], [t + .4, 1], [t + .8, 0]])}${move(hand, cursor)}</g></g></g>
 <g class="st"><path d="${route[0][1]}" ${lineCss}/>${still(start, C.blue)}${still([76, 8], C.pink)}</g>
 <rect width="${W}" height="44" fill="${C.bg2}"/><path d="M0 44.5H${W}" stroke="${C.border}"/>
 <circle cx="26" cy="22" r="7" fill="#ff5f57"/><circle cx="48" cy="22" r="7" fill="#febc2e"/><circle cx="70" cy="22" r="7" fill="#28c840"/>
